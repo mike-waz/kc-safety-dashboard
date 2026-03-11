@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KC — Documented Safety Incidents</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    background: #fff;
+    color: #333;
+    padding: 32px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 20px;
+    color: #3B5574;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 24px;
+  }
+  .definition {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    background: #F8F8F8;
+    border-left: 3px solid #CCC;
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+  }
+  .definition strong {
+    color: #555;
+    font-weight: 700;
+  }
+
+  /* ── KPI Hero Row ── */
+  .kpi-hero-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: stretch;
+  }
+  .kpi-hero {
+    flex: 0 0 220px;
+    background: #FAFAFA;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    padding: 24px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .kpi-hero-number {
+    font-size: 52px;
+    font-weight: 700;
+    color: #B05050;
+    line-height: 1;
+  }
+  .kpi-hero-label {
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .kpi-hero-sublabel {
+    font-size: 11px;
+    color: #999;
+    margin-top: 2px;
+  }
+  .kpi-supporting {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kpi-stat {
+    flex: 1;
+    background: #FAFAFA;
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .kpi-stat-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #555;
+    white-space: nowrap;
+  }
+  .kpi-stat-label {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.3;
+  }
+
+  /* ── Gap Strip ── */
+  .gap-strip {
+    margin-bottom: 28px;
+  }
+  .gap-strip-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .gap-strip-items {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .gap-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #555;
+    cursor: default;
+  }
+  .gap-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .gap-value {
+    font-weight: 700;
+  }
+
+  /* ── Chart Section ── */
+  .chart-section {
+    margin-bottom: 24px;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 16px;
+  }
+
+  /* ── Bar Chart ── */
+  .bar-chart {
+    position: relative;
+    padding-left: 28px;
+  }
+  .chart-frame {
+    border-left: 1px solid #CCC;
+    border-bottom: 1.5px solid #555;
+  }
+  .bar-chart-area {
+    position: relative;
+    height: 280px;
+  }
+  /* Phase bands */
+  .phase-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+  }
+  .phase-label {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 3;
+    letter-spacing: 0.3px;
+  }
+  .phase-separator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    border-left: 1px dashed #CCC;
+    z-index: 1;
+  }
+  /* Y-axis */
+  .y-gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #F0F0F0;
+    z-index: 0;
+  }
+  .y-label {
+    position: absolute;
+    left: -24px;
+    font-size: 10px;
+    color: #999;
+    transform: translateY(50%);
+  }
+  /* Bars */
+  .bars-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    z-index: 2;
+  }
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bar-stack {
+    width: 32px;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .bar-segment {
+    width: 100%;
+    transition: opacity 0.2s;
+    margin-bottom: 1px;
+  }
+  .bar-segment:last-child {
+    margin-bottom: 0;
+  }
+  .bar-segment:hover {
+    opacity: 0.75;
+  }
+  .bar-top-segment {
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* ── Month Labels ── */
+  .month-labels-row {
+    display: flex;
+    padding-left: 28px;
+    margin-top: 4px;
+  }
+  .month-label {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    color: #666;
+    line-height: 1.3;
+  }
+
+  /* ── Support Zone (inside chart frame) ── */
+  .support-zone-divider {
+    height: 1px;
+    background: #EEE;
+  }
+  .support-zone {
+    position: relative;
+    padding: 10px 0 8px;
+  }
+  .support-zone-tint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    border-radius: 2px;
+  }
+  .support-zone .support-row {
+    position: relative;
+    z-index: 1;
+  }
+  /* Bracket annotation beside support bars */
+  .support-bracket {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .support-bracket-shape {
+    width: 6px;
+    align-self: stretch;
+    border: 1px solid rgba(170,110,50,0.3);
+    border-left: none;
+    border-radius: 0 3px 3px 0;
+  }
+  .support-bracket-label {
+    font-size: 10px;
+    color: rgba(150,90,40,0.75);
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    line-height: 1.3;
+  }
+  .support-row {
+    position: relative;
+    height: 16px;
+    margin-bottom: 3px;
+  }
+  .support-row:last-child {
+    margin-bottom: 0;
+  }
+  .support-track {
+    width: 100%;
+    height: 16px;
+    position: relative;
+  }
+  .support-bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(212,145,92,0.22);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding-left: 5px;
+    overflow: hidden;
+  }
+  .support-label {
+    font-size: 8.5px;
+    color: rgba(150,90,40,0.75);
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    justify-content: flex-start;
+    gap: 16px;
+    margin: 16px 0 0 28px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #555;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    @page {
+      size: letter;
+      margin: 0.4in 0.5in;
+    }
+    body {
+      padding: 0;
+      max-width: none;
+      font-size: 11px;
+    }
+    h1 { font-size: 18px; }
+    .subtitle { margin-bottom: 16px; }
+    .definition { margin-bottom: 16px; padding: 6px 10px; font-size: 11px; }
+    .kpi-hero { padding: 16px 14px; flex: 0 0 180px; }
+    .kpi-hero-number { font-size: 42px; }
+    .kpi-hero-label { font-size: 11px; }
+    .kpi-hero-sublabel { font-size: 10px; }
+    .kpi-hero-row { margin-bottom: 14px; gap: 14px; }
+    .kpi-stat { padding: 10px 14px; }
+    .kpi-stat-number { font-size: 20px; }
+    .kpi-stat-label { font-size: 11px; }
+    .gap-strip { margin-bottom: 24px; }
+    .chart-section { margin-bottom: 12px; }
+    .chart-title { margin-bottom: 10px; font-size: 13px; }
+    /* bar heights are set in JS at 280px — don't shrink container or bars overflow */
+    .bar-segment:hover { opacity: 1; }
+    .support-zone { padding: 8px 0 6px; }
+    .legend { margin-top: 10px; }
+    /* Prevent page breaks inside the chart */
+    .chart-section, .chart-frame, .bar-chart { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>KC — Documented Safety Incidents</h1>
+<p class="subtitle"><strong>21 months &nbsp;•&nbsp; June 2024 – March 2026</strong></p>
+<p class="definition"><strong>Definition:</strong> "Safety incident" includes suicide attempts, self-harm requiring intervention, violent behavior toward others, or situations requiring emergency services, CPEP evaluation, or hospitalization.</p>
+
+<!-- KPI: Comparison-driven layout -->
+<div class="kpi-hero-row">
+  <div class="kpi-hero">
+    <div class="kpi-hero-number">49</div>
+    <div class="kpi-hero-label">Documented Safety Incidents</div>
+    <div class="kpi-hero-sublabel">June 2024 – March 2026</div>
+  </div>
+  <div class="kpi-supporting">
+    <div class="kpi-stat" style="border-left: 4px solid #D4915C;">
+      <div class="kpi-stat-number" style="color:#B05050;">30</div>
+      <div class="kpi-stat-label">incidents in <strong>9 months at home</strong> — 3.3/month<br><span style="color:#999; font-size:11px;">despite 7 concurrent support services</span></div>
+    </div>
+    <div class="kpi-stat" style="border-left: 4px solid #5A9E9E;">
+      <div class="kpi-stat-number" style="color:#5A9E9E;">10</div>
+      <div class="kpi-stat-label">incidents in <strong>11 months residential</strong> — 0.9/month<br><span style="color:#5A9E9E; font-size:11px; font-weight:600;">73% fewer incidents in structured care</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Gap Strip -->
+<div class="gap-strip">
+  <div class="gap-strip-title">Median Gap Between Incidents</div>
+  <div class="gap-strip-items">
+    <div class="gap-item" title="Longest stretch without incident: 53 days">
+      <div class="gap-dot" style="background:#D4915C;"></div>
+      <span>At Home — <span class="gap-value">6 days</span> between incidents</span>
+    </div>
+    <div class="gap-item" title="Longest stretch without incident: 83 days">
+      <div class="gap-dot" style="background:#5A9E9E;"></div>
+      <span>Residential — <span class="gap-value">36 days</span> between incidents</span>
+    </div>
+    <div class="gap-item" style="color:#999; font-style:italic;">
+      6x longer between incidents in residential care
+    </div>
+  </div>
+</div>
+
+<!-- Chart -->
+<div class="chart-section">
+  <div class="chart-title">Monthly Documented Safety Incidents by Setting</div>
+  <div class="bar-chart">
+    <div class="chart-frame">
+      <div class="bar-chart-area" id="chartArea"></div>
+      <div class="support-zone-divider"></div>
+      <div class="support-zone" id="supportZone">
+        <!-- support rows rendered by JS -->
+      </div>
+    </div>
+  </div>
+  <div class="month-labels-row" id="monthLabels"></div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#D4915C;"></div>Home</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#6889A0;"></div>School</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8B6EA0;"></div>Respite</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5A9E9E;"></div>Residential (OLV)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#B05050;"></div>Hospital</div>
+  </div>
+</div>
+
+<script>
+const months = [
+  {label:"Jun 2024",short:"Jun"},{label:"Jul 2024",short:"Jul"},{label:"Aug 2024",short:"Aug"},
+  {label:"Sep 2024",short:"Sep"},{label:"Oct 2024",short:"Oct"},{label:"Nov 2024",short:"Nov"},
+  {label:"Dec 2024",short:"Dec"},{label:"Jan 2025",short:"Jan"},{label:"Feb 2025",short:"Feb"},
+  {label:"Mar 2025",short:"Mar"},{label:"Apr 2025",short:"Apr"},{label:"May 2025",short:"May"},
+  {label:"Jun 2025",short:"Jun"},{label:"Jul 2025",short:"Jul"},{label:"Aug 2025",short:"Aug"},
+  {label:"Sep 2025",short:"Sep"},{label:"Oct 2025",short:"Oct"},{label:"Nov 2025",short:"Nov"},
+  {label:"Dec 2025",short:"Dec"},{label:"Jan 2026",short:"Jan"},{label:"Feb 2026",short:"Feb"},
+  {label:"Mar 2026",short:"Mar"}
+];
+
+const settings = ["Home","School","Respite","Residential (OLV)","Hospital (during stay)"];
+const colors = {
+  "Home":"#D4915C","School":"#6889A0","Respite":"#8B6EA0",
+  "Residential (OLV)":"#5A9E9E","Hospital (during stay)":"#B05050"
+};
+
+const monthlyCounts = [
+  [2,0,0,0,0],[0,0,0,0,0],[8,0,1,0,0],[1,1,0,0,0],[2,0,0,0,0],
+  [3,0,0,0,0],[2,0,0,0,0],[3,0,1,0,0],[5,0,0,0,1],[0,1,0,0,7],
+  [0,0,0,0,1],[0,0,0,1,0],[0,0,0,0,0],[0,0,0,2,0],[0,0,0,1,0],
+  [0,0,0,1,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,2,0],[0,0,0,2,0],
+  [0,0,0,0,0],[0,0,0,1,0]
+];
+
+const supports = [
+  ["Therapy", 0, 8],
+  ["Psychiatrist", 0, 8],
+  ["OPWDD Care Coordination", 0, 8],
+  ["EMDR Therapy", 3, 8],
+  ["NYSTART/CSIDD", 4, 8],
+  ["PINS", 7, 8],
+  ["STEP", 7, 8]
+];
+
+// Phases: [label, startMonth, endMonth (exclusive), bgColor, labelColor]
+// Feb '25 (index 8) stays in At Home — majority of month was at home
+const phases = [
+  ["At Home", 0, 9, "rgba(212,145,92,0.07)", "rgba(212,145,92,0.55)"],
+  ["Hospitalized", 9, 11, "rgba(176,80,80,0.07)", "rgba(176,80,80,0.55)"],
+  ["Residential Care", 11, 22, "rgba(90,158,158,0.06)", "rgba(90,158,158,0.55)"]
+];
+
+const maxTotal = Math.max(...monthlyCounts.map(m => m.reduce((a,b) => a+b, 0)));
+const chartHeight = 280;
+const numMonths = months.length;
+
+// ── Build Chart Area ──
+const chartArea = document.getElementById('chartArea');
+
+// Phase bands
+phases.forEach((p, pi) => {
+  const [label, start, end, bg, labelColor] = p;
+  const leftPct = (start / numMonths) * 100;
+  const widthPct = ((end - start) / numMonths) * 100;
+
+  const band = document.createElement('div');
+  band.className = 'phase-band';
+  band.style.left = leftPct + '%';
+  band.style.width = widthPct + '%';
+  band.style.background = bg;
+  chartArea.appendChild(band);
+
+  const lbl = document.createElement('div');
+  lbl.className = 'phase-label';
+  lbl.style.left = (leftPct + widthPct / 2) + '%';
+  lbl.style.color = labelColor;
+  lbl.textContent = label;
+  chartArea.appendChild(lbl);
+
+  // Separator line (not before first phase)
+  if (pi > 0) {
+    const sep = document.createElement('div');
+    sep.className = 'phase-separator';
+    sep.style.left = leftPct + '%';
+    chartArea.appendChild(sep);
+  }
+});
+
+// Y-axis gridlines and labels
+for (let y = 0; y <= maxTotal; y++) {
+  const pct = (y / maxTotal) * 100;
+  const gl = document.createElement('div');
+  gl.className = 'y-gridline';
+  gl.style.bottom = pct + '%';
+  chartArea.appendChild(gl);
+
+  const lbl = document.createElement('div');
+  lbl.className = 'y-label';
+  lbl.style.bottom = pct + '%';
+  lbl.textContent = y;
+  chartArea.appendChild(lbl);
+}
+
+// Bars container
+const barsContainer = document.createElement('div');
+barsContainer.className = 'bars-container';
+
+months.forEach((m, mi) => {
+  const group = document.createElement('div');
+  group.className = 'bar-group';
+  const stack = document.createElement('div');
+  stack.className = 'bar-stack';
+
+  const activeSegments = [];
+  settings.forEach((s, si) => {
+    if (monthlyCounts[mi][si] > 0) {
+      activeSegments.push({ setting: s, count: monthlyCounts[mi][si] });
+    }
+  });
+
+  activeSegments.forEach((seg, idx) => {
+    const el = document.createElement('div');
+    el.className = 'bar-segment';
+    if (idx === activeSegments.length - 1) el.classList.add('bar-top-segment');
+    el.style.height = (seg.count / maxTotal) * chartHeight + 'px';
+    el.style.backgroundColor = colors[seg.setting];
+    el.title = `${m.label}: ${seg.count} ${seg.setting}`;
+    stack.appendChild(el);
+  });
+
+  group.appendChild(stack);
+  barsContainer.appendChild(group);
+});
+
+chartArea.appendChild(barsContainer);
+
+const homePhase = phases[0]; // At Home — used for support zone tint + bracket
+
+// ── Month Labels ──
+const monthLabelsRow = document.getElementById('monthLabels');
+months.forEach((m, i) => {
+  const lbl = document.createElement('div');
+  lbl.className = 'month-label';
+  // Show year markers and alternate to avoid crowding
+  if (i === 0) lbl.textContent = "Jun '24";
+  else if (i === 7) lbl.textContent = "Jan '25";
+  else if (i === 19) lbl.textContent = "Jan '26";
+  else if (i === 21) lbl.textContent = "Mar";
+  else if (i % 2 === 0) lbl.textContent = m.short;
+  else lbl.textContent = '';
+  monthLabelsRow.appendChild(lbl);
+});
+
+// ── Support Lines (inside chart frame) ──
+const supportZone = document.getElementById('supportZone');
+
+// Tint band matching At Home phase
+const tint = document.createElement('div');
+tint.className = 'support-zone-tint';
+tint.style.left = (homePhase[1] / numMonths * 100) + '%';
+tint.style.width = ((homePhase[2] - homePhase[1]) / numMonths * 100) + '%';
+tint.style.background = 'rgba(212,145,92,0.10)';
+supportZone.appendChild(tint);
+
+supports.forEach(([name, start, end]) => {
+  const row = document.createElement('div');
+  row.className = 'support-row';
+
+  const track = document.createElement('div');
+  track.className = 'support-track';
+
+  const cellWidth = 100 / numMonths;
+  const leftPct = (start * cellWidth) + (cellWidth * 0.15);
+  const rightPct = ((end + 1) * cellWidth) - (cellWidth * 0.15);
+
+  const bar = document.createElement('div');
+  bar.className = 'support-bar';
+  bar.style.left = leftPct + '%';
+  bar.style.width = (rightPct - leftPct) + '%';
+  bar.title = `${name}: ${months[start].label} – ${months[end].label}`;
+
+  // Label inside the bar
+  const label = document.createElement('span');
+  label.className = 'support-label';
+  label.textContent = name;
+  bar.appendChild(label);
+
+  track.appendChild(bar);
+  row.appendChild(track);
+  supportZone.appendChild(row);
+});
+
+// ── Bracket annotation to the right of support bars ──
+const maxEnd = Math.max(...supports.map(s => s[2]));
+const bracketLeftPct = ((maxEnd + 1) / numMonths) * 100 + 1.5; // just past the longest bar
+const bracket = document.createElement('div');
+bracket.className = 'support-bracket';
+bracket.style.left = bracketLeftPct + '%';
+bracket.style.top = '10px';
+bracket.style.bottom = '8px';
+bracket.innerHTML = `
+  <div class="support-bracket-shape"></div>
+  <div class="support-bracket-label">7 support services<br>during home placement</div>
+`;
+supportZone.appendChild(bracket);
+</script>
+
+</body>
+</html>
